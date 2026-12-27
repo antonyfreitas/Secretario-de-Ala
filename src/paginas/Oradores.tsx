@@ -54,7 +54,7 @@ export default function Oradores() {
             </button>
             {aberto === o.chave && o.discursos.map((d) => (
               <div className="ln" key={d.ataId + d.posicao}>
-                <span>{fd(d.data)} · {POSICAO[d.posicao]}</span>
+                <span>{fd(d.data)} · {POSICAO[d.posicao]}{d.tema ? ` · Tema: ${d.tema}` : ''}</span>
                 <Link className="btn sw" to={`/atas/${d.ataId}`}>Abrir ata</Link>
               </div>
             ))}

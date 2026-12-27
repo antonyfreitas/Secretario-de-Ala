@@ -2,7 +2,7 @@ import { fd, soma } from './datas';
 import { norm } from './entrevistas';
 import type { Ata } from './tipos';
 
-export interface Discurso { data: string; ataId: string; posicao: number }
+export interface Discurso { data: string; ataId: string; posicao: number; tema?: string }
 export interface Orador { chave: string; nome: string; discursos: Discurso[] }
 export type Indice = Map<string, Orador>;
 export type Tom = 'novo' | 'recente' | 'normal' | 'longo';
@@ -16,12 +16,13 @@ export function indexarOradores(atas: Ata[], orgId?: string): Indice {
   const ordenadas = [...atas].sort((a, b) => b.d.data.localeCompare(a.d.data));
   for (const a of ordenadas) {
     if (!a.d.data || a.d.testemunhos || (orgId && a.orgId && a.orgId !== orgId)) continue;
+    const temas = [a.d.tema1, a.d.tema2, a.d.tema3];
     [a.d.orador1, a.d.orador2, a.d.orador3].forEach((nome, i) => {
       const n = nome.trim();
       if (n.length < 2) return;
       const k = norm(n);
       const o = m.get(k) ?? { chave: k, nome: n, discursos: [] };
-      o.discursos.push({ data: a.d.data, ataId: a.id, posicao: i + 1 });
+      o.discursos.push({ data: a.d.data, ataId: a.id, posicao: i + 1, tema: (temas[i] ?? '').trim() || undefined });
       m.set(k, o);
     });
   }
@@ -54,9 +55,9 @@ export function resumir(o: Orador | undefined, dataAta: string, ataId: string | 
 }
 
 export const textoResumo = (r: Resumo): string => {
-  const prox = r.proximo ? ` · Também escalado em ${fd(r.proximo.data)}` : '';
+  const prox = r.proximo ? ` · Também escalado em ${fd(r.proximo.data)}${r.proximo.tema ? ` (tema: ${r.proximo.tema})` : ''}` : '';
   if (!r.anterior) return `Sem discurso registrado antes desta data${prox}`;
-  const quando = `${fd(r.anterior.data)}${r.dias !== undefined ? ` (${haDias(r.dias)})` : ''}`;
+  const quando = `${fd(r.anterior.data)}${r.dias !== undefined ? ` (${haDias(r.dias)})` : ''}${r.anterior.tema ? ` · Tema: ${r.anterior.tema}` : ''}`;
   const t12 = r.total12 ? ` · ${r.total12} ${r.total12 === 1 ? 'discurso' : 'discursos'} nos 12 meses anteriores` : '';
   const pre = r.tom === 'longo' ? 'Faz tempo: último discurso em ' : r.tom === 'recente' ? 'Falou há pouco: último discurso em ' : 'Último discurso em ';
   return `${pre}${quando}${t12}${prox}`;

@@ -3,6 +3,8 @@ export interface Dados {
   boasvindas: string; anuncios: string; hinoAbertura: string; oracaoAbertura: string; assuntos: string;
   hinoSacramental: string; orador1: string; orador2: string; hinoInter: string; orador3: string;
   ultimoHino: string; ultimaOracao: string;
+  /** Temas dos discursos: só para quem entra no sistema, aparecem na tela e NÃO saem no PDF. */
+  tema1: string; tema2: string; tema3: string;
   incluirOr: boolean; semAssuntos: boolean; pronta: boolean; testemunhos: boolean;
 }
 export type ChaveTexto = Exclude<keyof Dados, 'incluirOr' | 'semAssuntos' | 'pronta' | 'testemunhos'>;
@@ -16,7 +18,7 @@ export const estadoAta = (a: Ata): EstadoAta => (a.d.pronta ? 'pronta' : 'rascun
 export const CHAVES: ChaveTexto[] = [
   'ala', 'data', 'freq', 'presidida', 'dirigida', 'regente', 'pianista', 'boasvindas', 'anuncios',
   'hinoAbertura', 'oracaoAbertura', 'assuntos', 'hinoSacramental', 'orador1', 'orador2', 'hinoInter',
-  'orador3', 'ultimoHino', 'ultimaOracao',
+  'orador3', 'ultimoHino', 'ultimaOracao', 'tema1', 'tema2', 'tema3',
 ];
 export const CAMPOS_PROGRESSO: ChaveTexto[] = [
   'presidida', 'dirigida', 'regente', 'pianista', 'boasvindas', 'hinoAbertura', 'oracaoAbertura',
