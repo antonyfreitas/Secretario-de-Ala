@@ -23,6 +23,7 @@ export default function Home() {
     itens.push(
       { to: '/calendario', titulo: 'Calendário de domingos', icone: 'calendario', desc: 'Veja quais domingos já têm ata.' },
       { to: '/atas', titulo: 'Atas salvas', icone: 'atas', desc: 'Reabra, edite, duplique e faça backup.' },
+      { to: '/temas', titulo: 'Temas dos discursos', icone: 'temas', desc: 'Adiante os temas dos próximos domingos. Não saem no PDF.' },
       { to: '/oradores', titulo: 'Oradores', icone: 'oradores', desc: 'Quando cada pessoa discursou pela última vez, pelas atas salvas.' },
     );
     if (org?.entrevistas) itens.push({ to: '/entrevistas', titulo: 'Entrevistas', icone: 'entrevistas', desc: 'Quem foi entrevistado, quando e por quem. Pesquise antes das reuniões.' });

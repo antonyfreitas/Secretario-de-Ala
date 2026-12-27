@@ -32,6 +32,7 @@ export default function Calendario() {
     <main>
       <Link className="back" to="/">‹ Início</Link>
       <h1>Calendário de domingos</h1>
+      <div className="acts"><Link className="btn peq" to="/temas">Planejar temas dos discursos</Link></div>
       <p className="mut">Toque em um domingo para criar ou abrir a ata dele.{carregando ? ' Carregando…' : ''}</p>
       <div className="mcal">
         <div className="mhead">

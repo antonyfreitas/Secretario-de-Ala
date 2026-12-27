@@ -12,6 +12,7 @@ import Login from './paginas/Login';
 import Oradores from './paginas/Oradores';
 import ManualEstudo from './paginas/ManualEstudo';
 import Sobre from './paginas/Sobre';
+import Temas from './paginas/Temas';
 import TrocarSenha from './paginas/TrocarSenha';
 
 function Protegida({ admin }: { admin?: boolean }) {
@@ -41,6 +42,7 @@ export default function App() {
           <Route path="/atas" element={<Atas />} />
           <Route path="/atas/:id" element={<GeradorRota />} />
           <Route path="/calendario" element={<Calendario />} />
+          <Route path="/temas" element={<Temas />} />
           <Route path="/entrevistas" element={<Entrevistas />} />
           <Route path="/oradores" element={<Oradores />} />
           <Route path="/manual" element={<ManualEstudo />} />
