@@ -9,6 +9,7 @@ import Entrevistas from './paginas/Entrevistas';
 import Gerador from './paginas/Gerador';
 import Home from './paginas/Home';
 import Login from './paginas/Login';
+import Novidades from './paginas/Novidades';
 import Oradores from './paginas/Oradores';
 import ManualEstudo from './paginas/ManualEstudo';
 import Sobre from './paginas/Sobre';
@@ -43,6 +44,7 @@ export default function App() {
           <Route path="/atas/:id" element={<GeradorRota />} />
           <Route path="/calendario" element={<Calendario />} />
           <Route path="/temas" element={<Temas />} />
+          <Route path="/novidades" element={<Novidades />} />
           <Route path="/entrevistas" element={<Entrevistas />} />
           <Route path="/oradores" element={<Oradores />} />
           <Route path="/manual" element={<ManualEstudo />} />

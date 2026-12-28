@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Icone } from '../componentes/Icones';
+import AvisoNovidade from '../componentes/AvisoNovidade';
 import Logo from '../componentes/Logo';
 import { useAuth } from '../lib/auth';
 
@@ -29,6 +30,7 @@ export default function Home() {
     if (org?.entrevistas) itens.push({ to: '/entrevistas', titulo: 'Entrevistas', icone: 'entrevistas', desc: 'Quem foi entrevistado, quando e por quem. Pesquise antes das reuniões.' });
     itens.push(
       { to: '/manual', titulo: 'Estudo do Manual', icone: 'manual', desc: 'Um ponto do Manual Geral por semana, sorteado para a ala estudar.' },
+      { to: '/novidades', titulo: 'Novidades', icone: 'novidades', desc: 'O que mudou no sistema.' },
       { to: '/conta', titulo: 'Minha conta', icone: 'conta', desc: 'Trocar a senha e apagar os dados deste aparelho.' },
     );
     if (perfil.role !== 'user') itens.push({ to: '/admin', titulo: 'Administração', icone: 'admin', desc: 'Usuários, alas e destinatários.' });
@@ -40,6 +42,7 @@ export default function Home() {
     <main>
       <div className="hero"><Logo tamanho={56} /><div><h1>{org?.nome ?? 'Secretário de Ala'}</h1>{org && <p className="sub">Secretário de Ala</p>}</div></div>
       <p className="mut">Ferramentas para o dia a dia da secretaria. O gerador de atas é aberto a todos e não guarda nada. Para salvar atas e ver o resto, entre com seu usuário.</p>
+      {perfil && <AvisoNovidade />}
       <div className="seg segi" role="group" aria-label="Forma do menu">
         <button type="button" className={modo === 'lista' ? 'on3' : ''} onClick={() => trocar('lista')} aria-label="Ver em lista" title="Lista"><Icone nome="lista" /></button>
         <button type="button" className={modo === 'icones' ? 'on3' : ''} onClick={() => trocar('icones')} aria-label="Ver em ícones" title="Ícones"><Icone nome="grade" /></button>

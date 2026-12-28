@@ -198,3 +198,7 @@ main h2{font-size:1.1rem;margin:20px 0 4px}
 .assuntos-falas{margin:0 0 12px}
 .assuntos-falas .sub-titulo{margin-top:6px}
 .pron{margin:8px 0 0;color:var(--mut);font-size:.95rem}
+.novidade{border:1.5px solid var(--acc);border-radius:12px;padding:10px 14px;margin:12px 0}
+.novidade p{margin:0 0 6px}
+.faixa{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 16px;background:var(--acc);color:var(--accfg);font-size:.9rem}
+.faixa .btn.sw{background:var(--accfg);color:var(--acc);border-color:var(--accfg)}

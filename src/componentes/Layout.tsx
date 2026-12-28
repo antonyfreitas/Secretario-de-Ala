@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Outlet, useNavigate } from 'react-router-dom';
 import { AVISO } from '../dados/sobre';
 import { useAuth } from '../lib/auth';
+import AvisoVersao from './AvisoVersao';
 import { Icone } from './Icones';
 import Logo from './Logo';
 
@@ -21,6 +22,7 @@ export default function Layout() {
   };
   return (
     <>
+      <AvisoVersao />
       <header className="hd">
         <Link className="marca" to="/"><Logo tamanho={28} /><span>Secretário de Ala</span></Link>
         <span className="hdr">
