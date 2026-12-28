@@ -80,7 +80,7 @@ export function useAtas(uid: string | undefined, nuvem = false, orgId?: string |
   const recarregar = useCallback(async () => {
     const l = await listarAtas(orgId ?? undefined);
     if (l) setAtas(l);
-  }, []);
+  }, [orgId]);
   return { atas, salvar, carregando, recarregar };
 }
 
