@@ -23,36 +23,28 @@ export function buildPdf(d,s,ex,modo){
       doc.setFont('helvetica','normal');
       return{l,w,lw,st,t:v?doc.splitTextToSize(v,st?w-2*P:w-2*P-lw):[]};
     });
-    // Campo em branco = espaço para escrever à mão: mais alto, com a linha na base da célula.
-    const MHE=11*s;
-    const h=Math.max(MH,...m.map(c=>c.t.length?2*P+(c.st?LH:0)+c.t.length*LH-s:MHE));
+    const h=Math.max(MH,...m.map(c=>2*P+(c.st?LH:0)+Math.max(1,c.t.length)*LH-s));
     need(h);let x=M;
     m.forEach(c=>{
-      doc.rect(x,y,c.w,h);
-      if(c.t.length){
-        const b=y+P+F*.31;
-        txt(c.l+':',x+P,b,'bold');
-        const x0=c.st?x+P:x+P+c.lw,b0=c.st?b+LH:b;
-        c.t.forEach((q,i)=>txt(q,x0,b0+i*LH));
-      }else{
-        const ly=y+h-2.4*s;
-        if(c.st){txt(c.l+':',x+P,y+P+F*.31,'bold');doc.line(x+P,ly,x+c.w-P,ly)}
-        else{txt(c.l+':',x+P,ly-.9*s,'bold');doc.line(x+P+c.lw,ly,x+c.w-P,ly)}
-      }
+      doc.rect(x,y,c.w,h);const b=y+P+F*.31;
+      txt(c.l+':',x+P,b,'bold');
+      const x0=c.st?x+P:x+P+c.lw,b0=c.st?b+LH:b;
+      if(c.t.length)c.t.forEach((q,i)=>txt(q,x0,b0+i*LH));
+      else doc.line(x0,b0+.9*s,x+c.w-P,b0+.9*s);
       x+=c.w;
     });
     y+=h;
   };
-  const list=(label,note,items,blank=2,gap=LH)=>{
+  const list=(label,note,items)=>{
     doc.setFont('helvetica','normal');doc.setFontSize(F);
     const L=[];items.forEach(t=>doc.splitTextToSize(t,CW-2*P-5*s).forEach((q,i)=>L.push([i?'':'-',q])));
     const NL=LH*.9,nl=note?doc.splitTextToSize(note,CW-2*P):[];
-    const h=2*P+(label?LH:0)+nl.length*NL+(L.length?Math.max(L.length,2)*LH:blank*gap);
+    const h=2*P+(label?LH:0)+nl.length*NL+Math.max(L.length,2)*LH;
     need(h);doc.rect(M,y,CW,h);let yy=y+P+F*.31;
     if(label){txt(label+':',M+P,yy,'bold');yy+=LH}
     nl.forEach(q=>{txt(q,M+P,yy,'italic',F*.85,[90,105,98]);yy+=NL});
     if(L.length)L.forEach(([b,q])=>{txt(b,M+P,yy);txt(q,M+P+5*s,yy);yy+=LH});
-    else for(let i=0;i<blank;i++){doc.line(M+P,yy+gap-3.7*s,M+CW-P,yy+gap-3.7*s);yy+=gap}
+    else for(let i=0;i<2;i++){doc.line(M+P,yy+.9*s,M+CW-P,yy+.9*s);yy+=LH}
     y+=h;
   };
   const prayer=(label,text)=>{
@@ -97,7 +89,7 @@ export function buildPdf(d,s,ex,modo){
   if(ex&&ex.falas&&ex.falas.length){
     ex.falas.forEach(f=>{if(modo==='dentro')fala(f.titulo,f.texto,f.pron);else cells([[f.titulo,'fala na folha de falas',CW]])});
     if(lines(d.assuntos).length)list('Outros assuntos','',lines(d.assuntos));
-  }else list('',NOTA,lines(d.assuntos),4,6.4*s);
+  }else list('',NOTA,lines(d.assuntos));
   y+=GAP;bar('Sacramento');
   cells([['Hino sacramental',d.hinoSacramental,CW]]);
   if(d.incluirOr){prayer('Benção do Pão',PAO);prayer('Benção da Água',AGUA)}
