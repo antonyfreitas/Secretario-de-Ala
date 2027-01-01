@@ -1,19 +1,18 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import OradorInput from '../componentes/OradorInput';
+import CartaoDomingo, { type Plano, type Trio } from '../componentes/CartaoDomingo';
 import { novoId, useAtas } from '../lib/armazem';
 import { useAuth } from '../lib/auth';
-import { fd, MESES } from '../lib/datas';
+import { MESES, fd } from '../lib/datas';
 import { indexarOradores } from '../lib/oradores';
-import { aplicarTemas, atasPorData, primeiroDomingo, proximosDomingos } from '../lib/temas';
-
-type Trio = [string, string, string];
-interface Plano { temas: Trio; oradores: Trio }
+import { aplicarTemas, atasPorData, domingosDoMes, estadoDomingo, primeiroDomingo, proximosMeses } from '../lib/temas';
 
 export default function Temas() {
   const { perfil, nuvem, org } = useAuth();
   const { atas, salvar, carregando } = useAtas(perfil?.id, nuvem, perfil?.org_id);
-  const [quantos, setQuantos] = useState(12);
+  const meses = useMemo(() => proximosMeses(new Date(), 12), []);
+  const [idx, setIdx] = useState(() => Math.max(0, meses.findIndex((m) => domingosDoMes(m.ano, m.mes, new Date()).length > 0)));
+  const [aberto, setAberto] = useState<string | null>(null);
   const [edit, setEdit] = useState<Record<string, Plano>>({});
   const [forcar, setForcar] = useState<Record<string, boolean>>({});
   const [salvando, setSalvando] = useState('');
@@ -23,7 +22,8 @@ export default function Temas() {
     window.setTimeout(() => setMsg((m) => (m.t === t ? { t: '', err: false } : m)), 6000);
   };
 
-  const domingos = useMemo(() => proximosDomingos(new Date(), quantos), [quantos]);
+  const { ano, mes } = meses[idx];
+  const domingos = useMemo(() => domingosDoMes(ano, mes, new Date()), [ano, mes]);
   const porData = useMemo(() => atasPorData(atas), [atas]);
   const indice = useMemo(() => indexarOradores(atas, perfil?.org_id ?? undefined), [atas, perfil?.org_id]);
 
@@ -52,57 +52,47 @@ export default function Temas() {
       aviso('Não foi possível salvar. Recarregue a página e tente de novo.', true);
     }
   };
+  const trocarMes = (n: number) => { setIdx(n); setAberto(null); };
 
-  let mesAtual = '';
+  const estados = domingos.map((d) => estadoDomingo(porData.get(d), (porData.get(d) ? porData.get(d)!.d.testemunhos : primeiroDomingo(d)) && !forcar[d]));
+  const planejaveis = estados.filter((e) => e !== 'jejum').length;
+  const completos = estados.filter((e) => e === 'completo').length;
+
   return (
     <main>
       <Link className="back" to="/">‹ Início</Link>
       <h1>Temas dos discursos</h1>
-      <p className="mut">Adiante o tema e, se já souber, o orador de cada discurso dos próximos domingos. Fica salvo na ata daquele domingo (como rascunho). O tema aparece na criação da ata, mas <b>não sai no PDF</b>; o nome do orador sai, como em qualquer ata.</p>
+      <p className="mut">Planeje o orador e o tema de cada discurso. Fica salvo na ata daquele domingo, em rascunho. O tema não sai no PDF.</p>
       {carregando && <p className="mut">Carregando…</p>}
 
-      {domingos.map((data) => {
+      <div className="mesnav">
+        <button className="ib" type="button" disabled={idx === 0} onClick={() => trocarMes(idx - 1)} aria-label="Mês anterior">‹</button>
+        <b>{MESES[mes]} de {ano}</b>
+        <button className="ib" type="button" disabled={idx === meses.length - 1} onClick={() => trocarMes(idx + 1)} aria-label="Próximo mês">›</button>
+      </div>
+      <p className="sub centro">{domingos.length === 0 ? 'Sem domingos restantes neste mês.' : planejaveis === 0 ? 'Só domingos de jejum e testemunhos neste mês.' : `${completos} de ${planejaveis} ${planejaveis === 1 ? 'domingo completo' : 'domingos completos'} (orador e tema nos três discursos)`}</p>
+
+      {domingos.map((data, k) => {
         const ata = porData.get(data);
-        const mes = `${MESES[+data.slice(5, 7) - 1]} de ${data.slice(0, 4)}`;
-        const cabecalho = mes !== mesAtual ? <h2 key={'m' + mes}>{mes}</h2> : null;
-        mesAtual = mes;
-        const testemunhos = ata ? ata.d.testemunhos : primeiroDomingo(data);
-        const mostrar = !testemunhos || forcar[data];
-        const v = valores(data);
-        const sujo = !!edit[data];
         return (
-          <div key={data}>
-            {cabecalho}
-            <div className="bloco">
-              <div className="secao">
-                <b>Domingo {fd(data)}</b>
-                <span className="sub">{ata ? (ata.d.pronta ? 'Ata pronta' : 'Ata em rascunho') : 'Sem ata ainda'}</span>
-              </div>
-              {!mostrar ? (
-                <p className="sub">Jejum e testemunhos: sem discursos programados. <button className="lnk2" type="button" onClick={() => setForcar({ ...forcar, [data]: true })}>Planejar temas mesmo assim</button></p>
-              ) : (
-                <div className="col">
-                  {(['Primeiro', 'Segundo', 'Último'] as const).map((rot, i) => (
-                    <div className="discurso" key={rot}>
-                      <b>{rot} discurso</b>
-                      <label htmlFor={`o-${data}-${i}`}>Orador (opcional)</label>
-                      <OradorInput id={`o-${data}-${i}`} valor={v.oradores[i]} aoMudar={(x) => mudar(data, 'oradores', i as 0 | 1 | 2, x)} indice={indice} dataAta={data} ataId={ata?.id ?? null} outros={v.oradores.filter((_, k) => k !== i)} />
-                      <label htmlFor={`t-${data}-${i}`}>Tema</label>
-                      <input id={`t-${data}-${i}`} type="text" maxLength={200} autoComplete="off" value={v.temas[i]} onChange={(e) => mudar(data, 'temas', i as 0 | 1 | 2, e.target.value)} />
-                    </div>
-                  ))}
-                  <div className="acts">
-                    <button className="btn peq p" type="button" disabled={!sujo || salvando === data} onClick={() => void guardar(data)}>{salvando === data ? 'Salvando…' : sujo ? 'Salvar' : 'Salvo'}</button>
-                    {ata && <Link className="btn peq" to={`/atas/${ata.id}`}>Abrir a ata</Link>}
-                    {!ata && <Link className="btn peq" to={`/gerador?data=${data}`}>Criar a ata</Link>}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
+          <CartaoDomingo
+            key={data}
+            data={data}
+            ata={ata}
+            estado={estados[k]}
+            aberto={aberto === data}
+            sujo={!!edit[data]}
+            salvando={salvando === data}
+            forcado={!!forcar[data]}
+            valores={valores(data)}
+            indice={indice}
+            aoAlternar={() => setAberto(aberto === data ? null : data)}
+            aoMudar={(campo, i, v) => mudar(data, campo, i, v)}
+            aoSalvar={() => void guardar(data)}
+            aoForcar={() => setForcar({ ...forcar, [data]: true })}
+          />
         );
       })}
-      <div className="acts"><button className="btn" type="button" onClick={() => setQuantos(quantos + 8)}>Mostrar mais domingos</button></div>
       {msg.t && <div className={'toast' + (msg.err ? ' err' : '')} role="status" aria-live="polite">{msg.t}</div>}
     </main>
   );

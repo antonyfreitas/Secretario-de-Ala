@@ -49,3 +49,37 @@ export function aplicarTemas(
   lista.push(ata);
   return { atas: lista, ata };
 }
+
+/** Domingos de um mês (mes de 0 a 11) a partir de hoje: meses futuros vêm inteiros, o atual só do dia de hoje em diante. */
+export function domingosDoMes(ano: number, mes: number, hoje: Date): string[] {
+  const limite = ymd(new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate(), 12));
+  const d = new Date(ano, mes, 1, 12);
+  d.setDate(1 + ((7 - d.getDay()) % 7));
+  const saida: string[] = [];
+  while (d.getMonth() === mes) {
+    const s = ymd(d);
+    if (s >= limite) saida.push(s);
+    d.setDate(d.getDate() + 7);
+  }
+  return saida;
+}
+
+/** O mês de hoje e os seguintes. */
+export function proximosMeses(hoje: Date, quantos: number): { ano: number; mes: number }[] {
+  return Array.from({ length: quantos }, (_, i) => {
+    const d = new Date(hoje.getFullYear(), hoje.getMonth() + i, 1, 12);
+    return { ano: d.getFullYear(), mes: d.getMonth() };
+  });
+}
+
+export type EstadoDomingo = 'jejum' | 'vazio' | 'parcial' | 'completo';
+
+/** Situação do planejamento de um domingo: completo = os três discursos com orador e tema. */
+export function estadoDomingo(ata: Ata | undefined, testemunhos: boolean): EstadoDomingo {
+  if (testemunhos) return 'jejum';
+  const o = [ata?.d.orador1, ata?.d.orador2, ata?.d.orador3];
+  const t = [ata?.d.tema1, ata?.d.tema2, ata?.d.tema3];
+  const algum = [0, 1, 2].filter((i) => (o[i] ?? '').trim() || (t[i] ?? '').trim()).length;
+  const cheio = [0, 1, 2].filter((i) => (o[i] ?? '').trim() && (t[i] ?? '').trim()).length;
+  return algum === 0 ? 'vazio' : cheio === 3 ? 'completo' : 'parcial';
+}
