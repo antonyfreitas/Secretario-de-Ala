@@ -59,8 +59,7 @@ export function buildPdf(d,s,ex,modo){
       const ly=yy+gap-3.7*s;
       for(let c=0;c<2;c++){
         const x0=M+P+c*cw;
-        txt((c*linhas+i+1)+'.',x0,ly-.9*s,'normal',F*.85,[90,105,98]);
-        doc.line(x0+7*s,ly,x0+cw-(c?0:4*s),ly);
+        doc.line(x0,ly,x0+cw-(c?0:4*s),ly);
       }
       yy+=gap;
     }

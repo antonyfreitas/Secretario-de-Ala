@@ -202,3 +202,5 @@ main h2{font-size:1.1rem;margin:20px 0 4px}
 .novidade p{margin:0 0 6px}
 .faixa{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 16px;background:var(--acc);color:var(--accfg);font-size:.9rem}
 .faixa .btn.sw{background:var(--accfg);color:var(--acc);border-color:var(--accfg)}
+.discurso{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:4px}
+.discurso:first-child{border-top:0;padding-top:0}

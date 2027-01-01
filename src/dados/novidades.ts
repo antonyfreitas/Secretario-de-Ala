@@ -13,6 +13,7 @@ export interface Novidade {
 export const INICIO_AVISOS = '2026-11-25';
 
 export const NOVIDADES: Novidade[] = [
+  { id: '2026-12-30-oradores-nos-temas', data: '2026-12-30', titulo: 'Orador junto com o tema', texto: 'No planejamento dos temas, escreva também o nome de quem vai falar. O sistema mostra quando a pessoa falou pela última vez. Na ata de jejum, a lista de testemunhos ficou maior.', link: '/temas' },
   { id: '2026-12-27-temas', data: '2026-12-27', titulo: 'Temas dos discursos', texto: 'Adiante os temas dos próximos domingos em um calendário só deles. Na criação da ata, o tema aparece abaixo de cada orador e não sai no PDF.', link: '/temas' },
   { id: '2026-11-28-pronuncia', data: '2026-11-28', titulo: 'Como se lê o nome', texto: 'Nas falas de apoio, desobrigação e boas-vindas, escreva como se lê o nome. A dica aparece acima da fala, na ata e na folha de falas.', link: '/gerador' },
   { id: '2026-11-25-falas', data: '2026-11-25', titulo: 'Falas prontas na ata', texto: 'Em "Assuntos da ala e da estaca", adicione apoio, desobrigação ou boas-vindas a novo membro. A fala aparece pronta e vai para o PDF. Os nomes ficam só no seu aparelho.', link: '/gerador' },
